@@ -12,6 +12,8 @@ function setup(reduced = false) {
   heroClasses.remove = (...names) => names.forEach((name) => heroClasses.delete(name));
   const listeners = {};
   const timers = new Map();
+  let now = 0;
+  let nextTimer = 0;
   const scripts = [];
   const messages = [];
   const toggle = { hidden: true, addEventListener: (name, fn) => { listeners[name] = fn; } };
@@ -48,8 +50,12 @@ function setup(reduced = false) {
     location: { origin: "https://coldinberlin.com" },
     matchMedia: () => motion,
     requestAnimationFrame: (fn) => fn(),
-    setTimeout: (fn, delay) => { timers.set(fn, delay); return fn; },
-    clearTimeout: (fn) => { timers.delete(fn); },
+    setTimeout: (fn, delay) => {
+      const id = ++nextTimer;
+      timers.set(id, { fn, at: now + delay });
+      return id;
+    },
+    clearTimeout: (id) => { timers.delete(id); },
   };
   runInNewContext(source, {
     document, window,
@@ -63,16 +69,23 @@ function setup(reduced = false) {
     classes, heroClasses, document, listeners, timers, scripts, messages, player, toggle,
     get events() { return events; },
     initialize() { listeners.DOMContentLoaded(); window.onYouTubeIframeAPIReady(); },
-    timeout(expectedDelay = 8000) {
-      const [fn, delay] = timers.entries().next().value;
-      assert.equal(delay, expectedDelay);
-      timers.delete(fn);
-      fn();
+    advance(milliseconds) {
+      const end = now + milliseconds;
+      while (timers.size) {
+        const [id, timer] = [...timers.entries()].sort((a, b) => a[1].at - b[1].at)[0];
+        if (timer.at > end) {
+          break;
+        }
+        now = timer.at;
+        timers.delete(id);
+        timer.fn();
+      }
+      now = end;
     },
   };
 }
 
-test("holds the homepage until PLAYING, not just player readiness, and retains pause controls", () => {
+test("early playback waits for the full four-second animation and retains pause controls", () => {
   const state = setup();
   assert.ok(state.classes.has("hero-loading"));
   state.initialize();
@@ -82,8 +95,9 @@ test("holds the homepage until PLAYING, not just player readiness, and retains p
   assert.ok(state.classes.has("hero-loading"));
   state.events.onStateChange({ data: 1 });
   assert.ok(state.classes.has("hero-loading"));
-  assert.ok(state.classes.has("hero-loading-complete"));
-  state.timeout(750);
+  state.advance(3999);
+  assert.ok(state.classes.has("hero-loading"));
+  state.advance(1);
   assert.ok(!state.classes.has("hero-loading"));
   assert.ok(state.heroClasses.has("video-playing"));
   assert.equal(state.timers.size, 0);
@@ -94,28 +108,33 @@ test("holds the homepage until PLAYING, not just player readiness, and retains p
   assert.equal(state.player.plays, 2);
 });
 
-test("timeout reveals the photo and prevents late ready/playing events from switching backgrounds", () => {
+test("missing playback holds for three seconds after animation, then ignores late playback", () => {
   const state = setup();
   state.initialize();
-  state.timeout();
+  state.events.onReady();
+  state.advance(4000);
+  assert.ok(state.classes.has("hero-loading"));
+  state.advance(2999);
+  assert.ok(state.classes.has("hero-loading"));
+  state.advance(1);
   state.events.onReady();
   state.events.onStateChange({ data: 1 });
   assert.ok(state.player.destroyed);
-  assert.equal(state.player.plays, 0);
+  assert.equal(state.player.plays, 1);
   assert.ok(!state.classes.has("hero-loading"));
   assert.ok(!state.heroClasses.has("video-playing"));
   assert.equal(state.messages.length, 1);
 });
 
-test("timeout before DOM readiness does not subsequently load YouTube", () => {
+test("a startup timeout before DOM readiness does not subsequently load YouTube", () => {
   const state = setup();
-  state.timeout();
+  state.advance(7000);
   state.listeners.DOMContentLoaded();
   assert.equal(state.scripts.length, 0);
   assert.ok(!state.classes.has("hero-loading"));
 });
 
-test("API errors, playback errors and blocked autoplay release the loader immediately", () => {
+test("API errors, playback errors and blocked autoplay preserve the four-plus-three-second sequence", () => {
   for (const failure of ["apiError", "onError", "onAutoplayBlocked"]) {
     const state = setup();
     state.initialize();
@@ -124,24 +143,41 @@ test("API errors, playback errors and blocked autoplay release the loader immedi
     } else {
       state.events[failure]({ data: 153 });
     }
-    assert.ok(!state.classes.has("hero-loading"), failure);
-    assert.equal(state.timers.size, 0);
+    state.advance(6999);
+    assert.ok(state.classes.has("hero-loading"), failure);
     assert.ok(state.player.destroyed);
     assert.equal(state.messages.length, 1);
+    state.advance(1);
+    assert.ok(!state.classes.has("hero-loading"), failure);
+    assert.equal(state.timers.size, 0);
   }
 });
 
-test("repeated PLAYING events do not prolong the hands meeting animation", () => {
+test("playback during the three-second hold reveals immediately without extending the deadline", () => {
+  const state = setup();
+  state.initialize();
+  state.advance(4000);
+  assert.equal(state.timers.size, 1);
+  state.advance(1500);
+  assert.ok(state.classes.has("hero-loading"));
+  state.events.onStateChange({ data: 1 });
+  assert.ok(!state.classes.has("hero-loading"));
+  assert.ok(!state.classes.has("hero-loading-started"));
+  state.events.onStateChange({ data: 1 });
+  assert.equal(state.timers.size, 0);
+});
+
+test("buffering at the four-second mark waits for playback to resume", () => {
   const state = setup();
   state.initialize();
   state.events.onStateChange({ data: 1 });
+  state.advance(2000);
+  state.events.onStateChange({ data: 3 });
+  state.advance(2000);
+  assert.ok(state.classes.has("hero-loading"));
+  state.advance(1000);
   state.events.onStateChange({ data: 1 });
-  assert.equal(state.timers.size, 1);
-  state.timeout(750);
   assert.ok(!state.classes.has("hero-loading"));
-  assert.ok(!state.classes.has("hero-loading-started"));
-  assert.ok(!state.classes.has("hero-loading-complete"));
-  state.events.onStateChange({ data: 1 });
   assert.equal(state.timers.size, 0);
 });
 

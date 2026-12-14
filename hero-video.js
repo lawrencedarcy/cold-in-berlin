@@ -9,43 +9,46 @@
   let fallback = false;
   let paused = false;
   let revealed = false;
-  let revealTimeout;
+  let animationFinished = false;
+  let videoPlaying = false;
+  let animationTimeout;
   root.classList.add("hero-loading");
 
-  const loadingTimeout = window.setTimeout(() => {
+  let loadingTimeout = window.setTimeout(useFallback, 7000);
+
+  function useFallback() {
     console.warn(
-      "Hero background video did not start within 8 seconds; using the static photo."
+      "Hero background video was not playing after 7 seconds; using the static photo."
     );
     showPoster();
-  }, 8000);
+    revealHomepage();
+  }
 
   function revealHomepage() {
     revealed = true;
-    root.classList.remove(
-      "hero-loading",
-      "hero-loading-started",
-      "hero-loading-complete"
-    );
+    window.clearTimeout(loadingTimeout);
+    window.clearTimeout(animationTimeout);
+    root.classList.remove("hero-loading", "hero-loading-started");
   }
 
-  function finishLoading(animate = false) {
-    window.clearTimeout(loadingTimeout);
+  function startAnimation() {
     if (revealed) {
       return;
     }
-    if (animate) {
-      if (!revealTimeout) {
-        root.classList.add("hero-loading-complete");
-        revealTimeout = window.setTimeout(revealHomepage, 750);
+    root.classList.add("hero-loading-started");
+    window.clearTimeout(loadingTimeout);
+    animationTimeout = window.setTimeout(() => {
+      animationFinished = true;
+      if (videoPlaying && !fallback) {
+        revealHomepage();
       }
-      return;
-    }
-    window.clearTimeout(revealTimeout);
-    revealHomepage();
+    }, 4000);
+    loadingTimeout = window.setTimeout(useFallback, 7000);
   }
 
   function showPoster() {
     fallback = true;
+    videoPlaying = false;
     if (player && typeof player.destroy === "function") {
       player.destroy();
       player = undefined;
@@ -55,12 +58,12 @@
     if (toggle) {
       toggle.hidden = true;
     }
-    finishLoading();
   }
 
   reducedMotion.addEventListener("change", (event) => {
     if (event.matches) {
       showPoster();
+      revealHomepage();
     }
   });
 
@@ -72,16 +75,13 @@
     const toggle = document.querySelector(".hero-video-toggle");
 
     if (!hero || !video || !toggle || fallback) {
-      finishLoading();
+      showPoster();
+      revealHomepage();
       return;
     }
 
     window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        if (!revealed) {
-          root.classList.add("hero-loading-started");
-        }
-      });
+      window.requestAnimationFrame(startAnimation);
     });
 
     window.onYouTubeIframeAPIReady = () => {
@@ -112,6 +112,7 @@
             iframe.title = "Cold in Berlin background video";
             if (reducedMotion.matches) {
               showPoster();
+              revealHomepage();
               return;
             }
             player.mute();
@@ -121,16 +122,20 @@
             if (fallback) {
               return;
             }
-            if (event.data === YT.PlayerState.PLAYING) {
+            videoPlaying = event.data === YT.PlayerState.PLAYING;
+            if (videoPlaying) {
               if (reducedMotion.matches) {
                 showPoster();
+                revealHomepage();
                 return;
               }
               hero.classList.add("video-playing");
               toggle.hidden = false;
               paused = false;
               toggle.textContent = "Pause background video";
-              finishLoading(true);
+              if (animationFinished) {
+                revealHomepage();
+              }
             }
           },
           onAutoplayBlocked: () => {

@@ -91,7 +91,7 @@ iframe {
 }
 
 .loader-hand {
-  transition: transform 7s cubic-bezier(0.12, 0.6, 0.2, 1);
+  transition: transform 4s ease-in-out;
 }
 
 .loader-hand img {
@@ -127,23 +127,10 @@ iframe {
 }
 
 .hero-loading-started .loader-hand-left {
-  transform: translateX(-8vw);
-}
-
-.hero-loading-started .loader-hand-right {
-  transform: translateX(8vw);
-}
-
-.hero-loading-complete .loader-hand {
-  transition-duration: 650ms;
-  transition-timing-function: ease-in-out;
-}
-
-.hero-loading-complete .loader-hand-left {
   transform: translate(4vw, 2vh);
 }
 
-.hero-loading-complete .loader-hand-right {
+.hero-loading-started .loader-hand-right {
   transform: translate(-4vw, -2vh);
 }
 

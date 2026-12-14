@@ -24,12 +24,15 @@ Its compact player has an explicit 42px height so cached square-player styles
 cannot create an empty panel beneath the controls.
 
 The hero uses a muted, looping YouTube background with a pause control. A minimal
-loading screen hides the homepage until playback actually starts. It shows only
+loading screen hides the homepage while the video starts. It shows only
 Cold in Berlin, Loading, and two clipped hands from the Wounds artwork moving in
-from opposite sides. Their approach is an indeterminate indicator, not a download
-percentage: they overlap on playback and the homepage appears 750ms later.
-API/playback errors or an eight-second timeout reveal
-the static band photo immediately and prevent a late switch to video. Reduced-motion and
+from opposite sides. This is a fixed four-second animation, not a download
+percentage. When the hands meet, the homepage appears if the video is playing.
+Otherwise they hold for up to three more seconds: playback during that window
+reveals the video immediately, or the seven-second deadline reveals the static
+photo and prevents a late switch to video. API/playback failures retain the same
+four-second animation and three-second hold before the static fallback.
+Reduced-motion and
 JavaScript-disabled visitors see the static homepage immediately, without a loader.
 The hero script runs in the head to activate loading before the homepage paints.
 Run its focused loading/fallback checks with `node --test hero-video.test.js`.
