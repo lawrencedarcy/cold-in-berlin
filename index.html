@@ -6,9 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>COLD IN BERLIN</title>
     <link rel="icon" type="image/jpeg" href="/assets/wounds-cover.jpg" />
-    <link rel="stylesheet" href="styles.css?v=20261126-watch" />
+    <link rel="stylesheet" href="styles.css?v=20261214-type" />
     <link rel="stylesheet" href="shop-styles.css?v=20261126" />
-    <script src="hero-video.js" defer></script>
+    <script src="hero-video.js?v=20261214-hands"></script>
     <script src="homepage-nav.js" defer></script>
     <script src="watch.js" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -23,6 +23,18 @@
     ></script>
   </head>
   <body class="homepage">
+    <div class="page-loader">
+      <p class="page-loader-title">COLD IN BERLIN</p>
+      <div class="loader-hands" aria-hidden="true">
+        <div class="loader-hand loader-hand-left">
+          <img src="assets/wounds-cover.jpg" alt="" width="1200" height="1200" />
+        </div>
+        <div class="loader-hand loader-hand-right">
+          <img src="assets/wounds-cover.jpg" alt="" width="1200" height="1200" />
+        </div>
+      </div>
+      <p class="page-loader-status" role="status">Loading</p>
+    </div>
     <div class="nav-wrapper">
       <div class="nav-items fade-in">
         <ul class="nav-links">
@@ -271,6 +283,9 @@
               data-theme="dark"
               data-track-button="on"
               data-detect-style="false"
+              data-font-family="'Rajdhani', sans-serif"
+              data-font-size="18px"
+              data-font-weight="500"
               data-font-color="#f1f0eb"
               data-background-color="#070707"
               data-button-text-color="#ffffff"

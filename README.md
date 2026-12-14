@@ -10,8 +10,9 @@ All ticket landing pages use `noindex, nofollow` robots metadata.
 Every page's copyright footer is fixed at Cold in Berlin 2027.
 The homepage navigation overlays the hero transparently at the top and becomes
 solid when scrolling; standalone pages keep the solid navigation.
-Songkick uses explicit dark background, text and button colours rather than
-inheriting styles from the surrounding page.
+Songkick uses the site's Rajdhani font through its supported font-family option,
+plus explicit font sizing, weight, dark background, text and button colours
+rather than inheriting styles from the surrounding page.
 
 Press reviews have been replaced by the homepage testimonial quotes.
 The old press URL redirects to `index.html#quotes`. Every page uses the Wounds
@@ -22,9 +23,16 @@ player: Bandcamp otherwise displays the featured track's separate artwork.
 Its compact player has an explicit 42px height so cached square-player styles
 cannot create an empty panel beneath the controls.
 
-The hero uses a muted, looping YouTube background with a pause control. It keeps
-the static band photo until playback starts, or when playback is unavailable.
-Reduced-motion visitors get the static photo without loading the video.
+The hero uses a muted, looping YouTube background with a pause control. A minimal
+loading screen hides the homepage until playback actually starts. It shows only
+Cold in Berlin, Loading, and two clipped hands from the Wounds artwork moving in
+from opposite sides. Their approach is an indeterminate indicator, not a download
+percentage: they overlap on playback and the homepage appears 750ms later.
+API/playback errors or an eight-second timeout reveal
+the static band photo immediately and prevent a late switch to video. Reduced-motion and
+JavaScript-disabled visitors see the static homepage immediately, without a loader.
+The hero script runs in the head to activate loading before the homepage paints.
+Run its focused loading/fallback checks with `node --test hero-video.test.js`.
 
 The Watch section contains six official videos with a large featured player,
 previous/next controls and thumbnail selection. Videos load into a single
