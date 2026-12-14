@@ -34,6 +34,8 @@ Otherwise they hold for up to three more seconds: playback during that window
 reveals the video immediately, or the seven-second deadline reveals the static
 photo and prevents a late switch to video. API/playback failures retain the same
 four-second animation and three-second hold before the static fallback.
+The loader fades away over 350ms to soften the reveal, with the hands staying
+in their final positions; this does not change the loading timers.
 Reduced-motion and
 JavaScript-disabled visitors see the static homepage immediately, without a loader.
 The hero script runs in the head to activate loading before the homepage paints.
