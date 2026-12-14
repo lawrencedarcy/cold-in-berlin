@@ -26,7 +26,9 @@ cannot create an empty panel beneath the controls.
 The hero uses a muted, looping YouTube background with a pause control. A minimal
 loading screen hides the homepage while the video starts. It shows only
 Cold in Berlin, Loading, and two clipped hands from the Wounds artwork moving in
-from opposite sides. This is a fixed four-second animation, not a download
+from opposite sides. The artwork is preloaded and the hands ease in quickly
+from just outside view, settling at the artwork's horizontal positions with the
+right hand slightly lower. This is a fixed four-second animation, not a download
 percentage. When the hands meet, the homepage appears if the video is playing.
 Otherwise they hold for up to three more seconds: playback during that window
 reveals the video immediately, or the seven-second deadline reveals the static

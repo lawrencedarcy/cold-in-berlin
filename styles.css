@@ -91,7 +91,7 @@ iframe {
 }
 
 .loader-hand {
-  transition: transform 4s ease-in-out;
+  transition: transform 4s cubic-bezier(0.16, 0.7, 0.3, 1);
 }
 
 .loader-hand img {
@@ -105,11 +105,11 @@ iframe {
 }
 
 .loader-hand-left {
-  transform: translateX(-100vw);
+  transform: translateX(-65vw);
 }
 
 .loader-hand-right {
-  transform: translateX(100vw);
+  transform: translateX(65vw);
 }
 
 .loader-hand-left img {
@@ -127,11 +127,11 @@ iframe {
 }
 
 .hero-loading-started .loader-hand-left {
-  transform: translate(4vw, 2vh);
+  transform: translateX(0);
 }
 
 .hero-loading-started .loader-hand-right {
-  transform: translate(-4vw, -2vh);
+  transform: translate(0, calc(2vh - 12px));
 }
 
 a {
